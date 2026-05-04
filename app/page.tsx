@@ -21,7 +21,7 @@ import { ChartGroupSelector } from '@/components/filters/ChartGroupSelector'
 import { CustomScrollbar } from '@/components/ui/CustomScrollbar'
 import { GlobalKPICards } from '@/components/GlobalKPICards'
 import { getChartsForGroup } from '@/lib/chart-groups'
-import { Lightbulb, X, Layers, LayoutGrid, Settings } from 'lucide-react'
+import { Lightbulb, X, Layers, LayoutGrid, Settings, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Footer } from '@/components/Footer'
 import Image from 'next/image'
@@ -204,7 +204,7 @@ export default function DashboardPage() {
                 Coherent Dashboard
               </h1>
               <h2 className="text-sm text-black">
-                {dashboardName || 'Global Normothermic Machine Perfusion Market'}
+                {dashboardName || 'Absorbent Kraft Paper Market'}
               </h2>
             </div>
           </div>
@@ -212,11 +212,29 @@ export default function DashboardPage() {
         </div>
 
         {/* Global KPI Cards */}
-        <div className="mb-6">
+        <div className="mb-4">
           <GlobalKPICards />
         </div>
 
-
+        {/* Demo data disclaimer */}
+        <div
+          className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-sm flex gap-3 items-start"
+          role="alert"
+        >
+          <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" aria-hidden />
+          <div>
+            <span className="font-semibold">NOTE: </span>
+            All the data in this dashboard is demo data. No real-world dataset is related to this. Source:{' '}
+            <a
+              href="https://github.com/wilbert-hue/Kraft"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-800 underline underline-offset-2 hover:text-amber-900"
+            >
+              github.com/wilbert-hue/Kraft
+            </a>
+          </div>
+        </div>
         <div className="grid grid-cols-12 gap-6">
           {/* Sidebar - Enhanced Filter Panel */}
           <aside className={`transition-all duration-300 ${

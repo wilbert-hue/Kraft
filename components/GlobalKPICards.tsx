@@ -134,7 +134,7 @@ export function GlobalKPICards() {
     // No conversion is needed - just display the values with the appropriate unit label
     const unit = filters.dataType === 'value'
       ? (data.metadata.value_unit || 'Million')
-      : (data.metadata.volume_unit || 'Units')
+      : (data.metadata.volume_unit || 'Tons')
 
     // Display values as-is (they're already in the correct unit)
     const marketSizeStartDisplay = marketSizeStart
@@ -146,11 +146,11 @@ export function GlobalKPICards() {
     const actualSelectedGeographies = filters.geographies.length > 0 ? filters.geographies : []
     const dataTypeLabel = filters.dataType === 'value' ? 'Market Size' : 'Market Volume'
 
-    // Get market name from metadata, fallback to "Global Market"
-    const marketName = data.metadata.market_name || 'Global Market'
+    // Product name only (no "Global" prefix when no geography is selected)
+    const marketName = data.metadata.market_name || 'Absorbent Kraft Paper Market'
 
     const geographyLabel = actualSelectedGeographies.length === 0
-      ? `Global ${marketName}`
+      ? marketName
       : actualSelectedGeographies.length === 1
       ? `${actualSelectedGeographies[0]} ${marketName}`
       : `${actualSelectedGeographies.length} Geographies ${marketName}`

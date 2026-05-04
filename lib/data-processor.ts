@@ -1,4 +1,9 @@
 import type { DataRecord, FilterState, ChartDataPoint, HeatmapCell, ComparisonTableRow } from './types'
+import {
+  MARKET_REGION_TO_COUNTRIES,
+  MARKET_GEOGRAPHY_KEYS_FOR_REGIONAL_UI,
+  rollupChildGeographyUnderSelectedParent,
+} from './market-geography-constants'
 
 /**
  * Calculate proportional distribution shares for geographies based on "By Region" data.
@@ -254,13 +259,8 @@ export function filterData(
     // This prevents double-counting (e.g., North America + U.S. + Canada + Global).
     if (!geoMatch) {
       // Use dynamic region-to-country mapping from data if available, with fallback
-      const regionToCountriesMap: Record<string, string[]> = geographyCountries || {
-        'North America': ['U.S.', 'Canada'],
-        'Europe': ['U.K.', 'Germany', 'Italy', 'France', 'Spain', 'Russia', 'Rest of Europe'],
-        'Asia Pacific': ['China', 'India', 'Japan', 'South Korea', 'ASEAN', 'Australia', 'Rest of Asia Pacific'],
-        'Latin America': ['Brazil', 'Argentina', 'Mexico', 'Rest of Latin America'],
-        'Middle East & Africa': ['GCC', 'South Africa', 'Rest of Middle East & Africa']
-      }
+      const regionToCountriesMap: Record<string, string[]> =
+        geographyCountries || { ...MARKET_REGION_TO_COUNTRIES }
 
       // If a region is selected and this record is a country in that region, include it
       // BUT only if the selected region does NOT already have its own data (to avoid double-counting)
@@ -377,7 +377,7 @@ export function filterData(
         // Leaf record - include it unless its parent is already included as an aggregated record
         if (selectedLevel1Segments.length > 0) {
           if (isRegionalSegmentType) {
-            const regionalGeographies = ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East & Africa', 'Middle East', 'Africa', 'ASEAN', 'SAARC Region', 'CIS Region', 'Global']
+            const regionalGeographies = MARKET_GEOGRAPHY_KEYS_FOR_REGIONAL_UI
             const selectedAreGeographies = selectedLevel1Segments.some(seg => regionalGeographies.includes(seg))
             const selectedAreSegments = selectedLevel1Segments.some(seg => !regionalGeographies.includes(seg))
 
@@ -968,13 +968,7 @@ export function prepareGroupedBarData(
         const geoMap = new Map<string, Map<string, number>>()
 
         // Region to countries mapping for parent geography aggregation
-        const regionToCountriesStacked: Record<string, string[]> = {
-          'North America': ['U.S.', 'Canada'],
-          'Europe': ['U.K.', 'Germany', 'Italy', 'France', 'Spain', 'Russia', 'Rest of Europe'],
-          'Asia Pacific': ['China', 'India', 'Japan', 'South Korea', 'ASEAN', 'Australia', 'Rest of Asia Pacific'],
-          'Latin America': ['Brazil', 'Argentina', 'Mexico', 'Rest of Latin America'],
-          'Middle East & Africa': ['GCC', 'South Africa', 'Rest of Middle East & Africa']
-        }
+        const regionToCountriesStacked: Record<string, string[]> = { ...MARKET_REGION_TO_COUNTRIES }
 
         records.forEach(record => {
           let geography = record.geography
@@ -1004,13 +998,12 @@ export function prepareGroupedBarData(
             }
           }
 
-          // Map child geography to parent if parent is selected
-          for (const [region, countries] of Object.entries(regionToCountriesStacked)) {
-            if (countries.includes(geography) && geographies.includes(region)) {
-              geography = region
-              break
-            }
-          }
+          // Map child → parent only when the country was not explicitly selected
+          geography = rollupChildGeographyUnderSelectedParent(
+            geography,
+            geographies,
+            regionToCountriesStacked
+          )
 
           // Prevent double-counting: if this geography+segment has an aggregated record, skip leaf records
           if (aggregationLevel === null && geoSegmentAggregatedMap.has(geography)) {
@@ -1070,13 +1063,7 @@ export function prepareGroupedBarData(
         } else if (viewMode === 'geography-mode') {
           // In geography mode, aggregate child geographies under their parent
           // if the parent is selected (e.g., U.S. + Canada data shown as "North America")
-          const regionToCountries: Record<string, string[]> = {
-            'North America': ['U.S.', 'Canada'],
-            'Europe': ['U.K.', 'Germany', 'Italy', 'France', 'Spain', 'Russia', 'Rest of Europe'],
-            'Asia Pacific': ['China', 'India', 'Japan', 'South Korea', 'ASEAN', 'Australia', 'Rest of Asia Pacific'],
-            'Latin America': ['Brazil', 'Argentina', 'Mexico', 'Rest of Latin America'],
-            'Middle East & Africa': ['GCC', 'South Africa', 'Rest of Middle East & Africa']
-          }
+          const regionToCountries: Record<string, string[]> = { ...MARKET_REGION_TO_COUNTRIES }
 
           // Check if this record's geography should be aggregated under a parent
           let mappedGeo = record.geography
@@ -1102,12 +1089,11 @@ export function prepareGroupedBarData(
             }
           }
 
-          for (const [region, countries] of Object.entries(regionToCountries)) {
-            if (countries.includes(record.geography) && geographies.includes(region)) {
-              mappedGeo = region
-              break
-            }
-          }
+          mappedGeo = rollupChildGeographyUnderSelectedParent(
+            mappedGeo,
+            geographies,
+            regionToCountries
+          )
           key = mappedGeo
         } else if (viewMode === 'matrix') {
           key = `${record.geography}::${record.segment}`
@@ -1273,13 +1259,7 @@ export function prepareLineChartData(
       } else if (viewMode === 'geography-mode') {
         // Lines represent geographies (aggregate across segments)
         // Map child geographies to their parent if parent is selected
-        const regionToCountriesLine: Record<string, string[]> = {
-          'North America': ['U.S.', 'Canada'],
-          'Europe': ['U.K.', 'Germany', 'Italy', 'France', 'Spain', 'Russia', 'Rest of Europe'],
-          'Asia Pacific': ['China', 'India', 'Japan', 'South Korea', 'ASEAN', 'Australia', 'Rest of Asia Pacific'],
-          'Latin America': ['Brazil', 'Argentina', 'Mexico', 'Rest of Latin America'],
-          'Middle East & Africa': ['GCC', 'South Africa', 'Rest of Middle East & Africa']
-        }
+        const regionToCountriesLine: Record<string, string[]> = { ...MARKET_REGION_TO_COUNTRIES }
 
         let mappedGeo = record.geography
 
@@ -1302,12 +1282,11 @@ export function prepareLineChartData(
           }
         }
 
-        for (const [region, countries] of Object.entries(regionToCountriesLine)) {
-          if (countries.includes(record.geography) && filters.geographies.includes(region)) {
-            mappedGeo = region
-            break
-          }
-        }
+        mappedGeo = rollupChildGeographyUnderSelectedParent(
+          mappedGeo,
+          filters.geographies,
+          regionToCountriesLine
+        )
         key = mappedGeo
       } else if (viewMode === 'matrix') {
         // Lines represent geography-segment combinations
@@ -1809,13 +1788,7 @@ export function prepareIntelligentMultiLevelData(
   })
 
   // Region to countries mapping for geography-mode
-  const regionToCountries: Record<string, string[]> = {
-    'North America': ['U.S.', 'Canada'],
-    'Europe': ['U.K.', 'Germany', 'Italy', 'France', 'Spain', 'Russia', 'Rest of Europe'],
-    'Asia Pacific': ['China', 'India', 'Japan', 'South Korea', 'ASEAN', 'Australia', 'Rest of Asia Pacific'],
-    'Latin America': ['Brazil', 'Argentina', 'Mexico', 'Rest of Latin America'],
-    'Middle East & Africa': ['GCC', 'South Africa', 'Rest of Middle East & Africa']
-  }
+  const regionToCountries: Record<string, string[]> = { ...MARKET_REGION_TO_COUNTRIES }
 
   // Check if we need Global-to-geography mapping (for any non-Global geography selection)
   const hasNonGlobalSelection = geographies.some(g => g !== 'Global')
@@ -1850,7 +1823,7 @@ export function prepareIntelligentMultiLevelData(
     // 1. Geography names (e.g., North America, Asia Pacific) - Level 1 selections
     // 2. Country/state names (e.g., U.S., Canada, Germany) - Level 2+ selections
     if (isRegionalSegmentType && hasExplicitLevel1Selection) {
-      const regionalGeographies = ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East & Africa', 'Middle East', 'Africa', 'ASEAN', 'SAARC Region', 'CIS Region', 'Global']
+      const regionalGeographies = MARKET_GEOGRAPHY_KEYS_FOR_REGIONAL_UI
 
       // Check if selected segments are geography names or country/segment names
       const selectedAreGeographies = selectedLevel1Segments.some((seg: string) => regionalGeographies.includes(seg))
@@ -1911,12 +1884,11 @@ export function prepareIntelligentMultiLevelData(
       } else {
         // Map child geographies to parent if parent is selected
         let mappedGeo = record.geography
-        for (const [region, countries] of Object.entries(regionToCountries)) {
-          if (countries.includes(record.geography) && geographies.includes(region)) {
-            mappedGeo = region
-            break
-          }
-        }
+        mappedGeo = rollupChildGeographyUnderSelectedParent(
+          record.geography,
+          geographies,
+          regionToCountries
+        )
         key = mappedGeo
       }
     } else {

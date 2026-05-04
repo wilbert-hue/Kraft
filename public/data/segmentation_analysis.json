@@ -1,34 +1,38 @@
 {
   "Global": {
-    "By Type": {
-      "Sub-Normothermic Perfusion (20–34°C)": {},
-      "Warm or Normothermic Perfusion (35–37°C)": {}
+    "By Product Type": {
+      "Unbleached / Natural Brown Absorbent Kraft Paper": {},
+      "Bleached Absorbent Kraft Paper": {},
+      "Semi-Bleached Absorbent Kraft Paper": {},
+      "Specialty Treated Absorbent Kraft Paper": {}
     },
-    "By Organ Type": {
-      "Liver": {},
-      "Heart": {},
-      "Lung": {},
-      "Kidney": {},
-      "Others (Pancreas, Small bowel / Intestine, Composite Tissues / Limb Perfusion (emerging use cases))": {}
+    "By Basis Weight": {
+      "Below 80 GSM": {},
+      "80–120 GSM": {},
+      "121–180 GSM": {},
+      "181–250 GSM": {},
+      "Above 250 GSM": {}
     },
-    "Application / Use Case": {
-      "Organ Preservation": {},
-      "Viability Assessment": {},
-      "Physiologic Transport": {},
-      "Reconditioning Marginal Organs": {},
-      "Others (Research Use / Protocol development)": {}
+    "By Laminate Application": {
+      "High Pressure Laminates": {},
+      "Compact Laminates": {},
+      "Continuous Pressure Laminates": {},
+      "Technical & Industrial Laminates": {},
+      "Electrical & Electrotechnical Laminates": {},
+      "Other (Specialty Decorative Surface Laminates, etc.)": {}
     },
-    "By End User": {
-      "Hospitals & Clinics": {},
-      "Specialty Clinic/Centers": {},
-      "Transplant Centers": {},
-      "Others (Research Institutes/Centers, Organ Procurement Organizations, etc.)": {}
+    "By End-Use Industry": {
+      "Building & Construction": {},
+      "Furniture & Interior Fit-Out": {},
+      "Electrical & Electronics": {},
+      "Transportation Interiors": {},
+      "Other (Industrial Surfaces, etc.)": {}
+    },
+    "By Distribution Channel": {
+      "Direct Sales": {},
+      "Indirect (via Distributors)": {}
     },
     "By Region": {
-      "North America": {
-        "U.S.": {},
-        "Canada": {}
-      },
       "Europe": {
         "U.K.": {},
         "Germany": {},
@@ -38,25 +42,8 @@
         "Russia": {},
         "Rest of Europe": {}
       },
-      "Asia Pacific": {
-        "China": {},
-        "India": {},
-        "Japan": {},
-        "South Korea": {},
-        "ASEAN": {},
-        "Australia": {},
-        "Rest of Asia Pacific": {}
-      },
-      "Latin America": {
-        "Brazil": {},
-        "Argentina": {},
-        "Mexico": {},
-        "Rest of Latin America": {}
-      },
-      "Middle East & Africa": {
-        "GCC": {},
-        "South Africa": {},
-        "Rest of Middle East & Africa": {}
+      "U.S.": {
+        "U.S.": {}
       }
     }
   }
