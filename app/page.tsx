@@ -224,15 +224,7 @@ export default function DashboardPage() {
           <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" aria-hidden />
           <div>
             <span className="font-semibold">NOTE: </span>
-            All the data in this dashboard is demo data. No real-world dataset is related to this. Source:{' '}
-            <a
-              href="https://github.com/wilbert-hue/Kraft"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-amber-800 underline underline-offset-2 hover:text-amber-900"
-            >
-              github.com/wilbert-hue/Kraft
-            </a>
+            All the data in this dashboard is demo data. No real-world dataset is related to this.
           </div>
         </div>
         <div className="grid grid-cols-12 gap-6">
